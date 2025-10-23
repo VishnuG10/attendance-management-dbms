@@ -1,0 +1,157 @@
+$num=select COUNT(DISTINCT datetime) from attendence where subcode='abc123' and usn='1GA19IS064' and status='p';---Numerator for perc calc
+
+
+
+select COUNT(DISTINCT datetime) from attendence where subcode='777';----Denominator for perc calci
+
+<?php
+            $server="localhost";
+            $username="root";
+            $password="";
+            $dbname="login";
+            $sucode;
+            $query2;
+            $con=mysqli_connect($server,$username,$password,$dbname);
+            $sql="select s.usn,t.subcode from students s,teachers t,attendence a where s.usn=a.usn and a.subcode = t.subcode";
+            $result=mysqli_query($con,$sql);
+            //$sql1="select subcode from teachers";
+            //$result1=mysqli_query($con,$sql1);
+            //$num=mysqli_num_rows($result);
+            //var_dump($row=mysqli_fetch_assoc($result));
+            while($row=mysqli_fetch_assoc($result)){
+                //while($row1=mysqli_fetch_assoc($result1)){
+                  //  $query2="select COUNT(DISTINCT datetime) from attendence where subcode='$row1[subcode]' and usn='$row[usn]' and status='p' ";
+                   // $result2=mysqli_query($con,$query2);
+                   // $row2=mysqli_fetch_assoc($result2);
+                    var_dump($row);
+                   // var_dump($row1['subcode']);
+                   // var_dump($row2);
+              //  }
+                $row1='';
+                var_dump($row['usn']);
+            }
+?>
+
+
+
+
+    CREATE TRIGGER low_att
+AFTER INSERT ON attendence_perc
+FOR EACH ROW
+   WHEN 
+    (
+        SELECT percentage
+        FROM attendence_perc 
+        WHERE percentage <= 75.000
+    ) <> 0
+    BEGIN
+    INSERT INTO low_attendence(usn, subcode, status(75%)) VALUES(NEW.USN,NEW.subcode, New.percentage);
+END;
+
+
+
+
+CREATE trigger low_att
+after UPDATE on attendence_perc
+FOR EACH ROW 
+
+insert into low_attendence(usn, subcode,percentage)SELECT old.usn,old.subcode,new.percentage where NEW.percentage<75.00 and not EXISTS(select * from low_attendence where usn=old.usn and subcode=old.subcode)
+
+
+
+
+
+
+
+
+
+
+trigger for update on table attendence
+update low_attendence set usn=old.usn,subcode=old.subcode,percentage=new.percentage where NEW.percentage<75.00 and EXISTS(select * from low_attendence where usn=old.usn and subcode=old.subcode)
+
+
+
+delete row from low_attendence trigger
+delete from low_attendence where new.percentage>=75
+
+
+
+
+
+
+
+
+
+
+
+
+
+CREATE trigger low_att_update after update on attendence_perc for each row 
+begin
+update low_attendence set percentage=new.percentage where percentage<75 and usn=old.usn;
+insert into
+end
+
+insert into low_attendence(usn,subcode,percentage) SELECT new.usn,new.subcode,new.percentage where NEW.percentage<75.00 and not EXISTS(select * from low_attendence where usn=new.usn and subcode=new.subcode)
+
+
+
+
+insert into low_attendence(usn,subcode,percentage) SELECT new.usn,new.subcode,new.percentage where NEW.percentage<75.00 and not EXISTS(select * from low_attendence where usn=new.usn and subcode=new.subcode)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+insert into low_attendence(usn, subcode,percentage)SELECT old.usn,old.subcode,new.percentage where NEW.percentage<75.00 and not EXISTS(select * from low_attendence where usn=old.usn and subcode=old.subcode)
+
+
+
+
+create trigger low_attendence after update on attendence_perc case when not EXISTS(select * from low_attendence where usn=old.usn and subcode=old.subcode) THEN insert low_attendence values(new.usn,new.subcode,new.percentage) when EXISTS(select * from low_attendence where usn=old.usn and subcode=old.subcode) THEN update low_attendence usn=old.usn,subcode=old.subcode,percentage=old.percentage end;
+
+
+
+
+case 
+when not new.usn IN(select usn from low_attendence where usn=old.usn and subcode=old.subcode) THEN insert low_attendence values(new.usn,new.subcode,new.percentage) when new.usn IN(select * from low_attendence where usn=old.usn and subcode=old.subcode) THEN update low_attendence usn=old.usn,subcode=old.subcode,percentage=new.percentage end;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+display ia with status
+select *,'low' from iamarks where subcode='1' and avg<10 union select *,'' from iamarks where subcode='1' and avg>=10;
+
+display ia with status
+select ia.usn,ia.ia1,ia.ia2,ia.ia3,ia.avg,(case when ia.avg<10 then 'low' else '' end) as status from iamarks ia where subcode='1';
